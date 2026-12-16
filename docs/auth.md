@@ -24,3 +24,36 @@ key is checked. Never expose a stdio server to a network or untrusted users.
 
 OAuth is not implemented yet. If you need per-user identity today, put mcpkit
 behind your existing auth gateway and pass a scoped API key per tenant.
+
+
+## OAuth bearer validation
+
+For remote servers with real identity providers, validate JWT access tokens:
+
+```ts
+import { createMCP, oauthAuth, tool } from "mcpkit";
+
+export const mcp = createMCP({
+  name: "my-shop",
+  auth: oauthAuth({
+    issuer: "https://your-tenant.auth0.com/",
+    audience: "https://api.my-shop.example/mcp",
+    // jwksUrl defaults to `${issuer}/.well-known/jwks.json`
+  }),
+  tools: [
+    tool({
+      name: "issue_refund",
+      description: "Issue a refund",
+      input: z.object({ amount: z.number() }),
+      requiredScopes: ["shop:refund"], // enforced fail-closed
+      handler: async ({ amount }) => ({ refunded: amount }),
+    }),
+  ],
+});
+```
+
+Signature (via JWKS), `exp`, `iss`, and `aud` are verified with `jose`.
+Scopes come from the `scope` or `scp` claim and are exposed as `ctx.scopes`;
+the caller id is the token `sub`. A custom `verify` callback can replace JWKS
+fetching. mcpkit is a resource server only — it is **not** an authorization
+server. Use Auth0, Clerk, Better Auth, Keycloak, etc. as the issuer.
