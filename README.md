@@ -1,8 +1,54 @@
 # mcpkit
 
-**Next.js-first MCP framework for TypeScript.** Tools, resources, prompts, auth, and plugins in one file — add an MCP server to your app in minutes, with the hard boring parts (auth, approvals, rate limits, audit logs, analytics, validation) handled for you.
+## Add MCP to your Next.js app in 5 minutes.
 
-> Status: v0.2 prototype. API may change. Not yet published to npm.
+**Next.js-first MCP framework for TypeScript** — define tools, resources, and
+prompts with Zod; get API-key auth, approval gates, audit logs, rate limits,
+and analytics built in. Agents get access. You keep control.
+
+```ts
+import { createMCP, tool, apiKeyAuth, auditLog, approval } from "mcpkit";
+import { z } from "zod";
+
+export const mcp = createMCP({
+  name: "my-shop",
+  auth: apiKeyAuth({ keys: [process.env.MCP_API_KEY!] }),
+  plugins: [auditLog(), approval({ tools: ["issue_refund"], approve })],
+  tools: [
+    tool({
+      name: "get_sales",
+      description: "Today's sales",
+      input: z.object({ date: z.string().optional() }),
+      handler: async ({ date }) => ({ total: 12500, currency: "ETB", date }),
+    }),
+  ],
+});
+
+// app/api/mcp/route.ts
+export const POST = mcp.httpHandler();
+```
+
+> Status: v0.2 prototype, MIT. API may change before 1.0. Not yet published to npm.
+
+## Why mcpkit
+
+Raw MCP is a protocol. The SDK is plumbing. mcpkit is the opinionated layer
+that removes boilerplate and security footguns — built on the official
+`@modelcontextprotocol/sdk` transports, so protocol correctness isn't reinvented.
+
+| Feature | Included |
+|---|---|
+| Tools with Zod validation + JSON Schema | ✅ |
+| Resources + resource templates | ✅ |
+| Prompts with typed arguments | ✅ |
+| API-key auth (Bearer / `x-api-key`, constant-time) | ✅ |
+| Approval gates for sensitive tools (fail-closed) | ✅ |
+| Audit log (never logs args/secrets) | ✅ |
+| Rate limiting + analytics plugins | ✅ |
+| Next.js route handler (`httpHandler()`) | ✅ |
+| Stdio for Claude Code / Cursor / local agents | ✅ |
+| CLI scaffolding (`mcpkit init`) | ✅ |
+| OAuth, sessions, dashboard, hosted cloud | Roadmap |
 
 ## Install
 
@@ -54,8 +100,10 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 ## What's included
 
 - **Tools** — define with Zod schemas; inputs validated, JSON Schema generated for tool listing.
+- **Resources & prompts** — static resources, URI templates, and typed prompts via protocol list/read/get.
 - **Auth** — `apiKeyAuth` for HTTP: Bearer or `x-api-key`, constant-time comparison, keys never logged.
-- **Plugins** — `auditLog()` (structured logs: tool, caller, duration, outcome — never args/secrets), `rateLimit({ max, windowMs })` (per caller/IP). Write your own with `beforeCall` / `afterCall` hooks.
+- **Plugins** — `approval()` (sensitive tools require approval, fail-closed), `auditLog()` (structured logs: tool, caller, duration, outcome — never args/secrets), `rateLimit({ max, windowMs })` (per caller/IP), `analytics()` (per-tool counts/errors/duration). Write your own with `beforeCall` / `afterCall` hooks.
+- **CLI** — `npx mcpkit init` scaffolds a starter server; refuses to overwrite.
 - **Errors** — handler failures return MCP tool errors (`isError`), validation errors name the bad field. Nothing crashes the server.
 - **Protocol** — official `@modelcontextprotocol/sdk` transports (stdio + web-standard streamable HTTP).
 
@@ -63,6 +111,7 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 
 - Always configure `auth` for HTTP in production; without it the endpoint is open.
 - Keep API keys in environment variables; rotate if leaked. Keys are compared via SHA-256 + `timingSafeEqual` and never appear in audit logs.
+- Approval gates fail closed: no approver, denial, or approver error blocks the tool.
 - Rate limiting is in-memory per instance — good for single-instance deploys, not a distributed limiter.
 - Tool handlers run with your app's privileges: validate inputs (Zod does), scope DB access, and treat tool arguments as untrusted.
 
@@ -78,6 +127,18 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 - `examples/shop-server.ts` — stdio shop server (tools, resource, template, prompt, approval-gated refund, analytics).
 - `examples/nextjs-route.ts` — Next.js route handler.
 
+## Documentation
+
+- [Getting started](docs/getting-started.md)
+- [Tools](docs/tools.md) · [Resources](docs/resources.md) · [Prompts](docs/prompts.md)
+- [Auth](docs/auth.md) · [Plugins](docs/plugins.md) · [Security](docs/security.md)
+- [Next.js guide](docs/nextjs.md) · [API reference](docs/api-reference.md)
+
+## Contributing
+
+Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
+
 ## License
 
-MIT © Bemnet Jemal
+MIT © Bemnet Jemal — built in Addis Ababa, Ethiopia 🇪🇹
