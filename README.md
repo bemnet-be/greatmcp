@@ -128,6 +128,19 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 - `examples/shop-server.ts` — stdio shop server (tools, resource, template, prompt, approval-gated refund, analytics).
 - `examples/nextjs-route.ts` — Next.js route handler.
 
+## Using an AI coding assistant?
+
+Give it [`docs/ai-guide.md`](docs/ai-guide.md) (or [`llms.txt`](llms.txt)) and ask:
+
+> Build an MCP server with mcpkit for my app: tools for ..., approval on
+> sensitive actions, API-key auth, Next.js route handler.
+
+The guide is a complete, self-contained API reference written for AI
+assistants — exact signatures, working examples, security rules, and common
+mistakes — so Cursor / Claude Code / Copilot generate correct mcpkit code
+without guessing. [`AGENTS.md`](AGENTS.md) carries the short version for
+agents working inside a project that uses mcpkit.
+
 ## Documentation
 
 - [Getting started](docs/getting-started.md)

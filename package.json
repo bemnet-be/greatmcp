@@ -18,6 +18,8 @@
     "bin",
     "docs",
     "website",
+    "llms.txt",
+    "AGENTS.md",
     "README.md",
     "LICENSE"
   ],

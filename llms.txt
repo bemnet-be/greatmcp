@@ -1,0 +1,91 @@
+# mcpkit
+
+> Next.js-first MCP framework for TypeScript. Define tools, resources, and
+> prompts with Zod; get API-key and OAuth auth, approval gates, audit logs,
+> rate limits, and analytics built in. Runs in your app (library, MIT).
+> Version 0.3.0. Node >= 18. ESM only.
+
+## For AI coding assistants
+
+Read `docs/ai-guide.md` in this repo before writing mcpkit code. It is the
+complete, self-contained API reference with exact signatures and working
+examples. Do not invent APIs, options, or imports that are not listed there.
+
+## Install
+
+```bash
+npm install mcpkit zod
+# or scaffold a starter server:
+npx mcpkit init
+```
+
+## Core API (exact signatures)
+
+```ts
+import {
+  createMCP, tool, resource, resourceTemplate, prompt,
+  apiKeyAuth, oauthAuth,
+  auditLog, rateLimit, approval, analytics,
+  memoryStore, redisStore, McpKit, McpKitError,
+} from "mcpkit";
+import { z } from "zod";
+
+createMCP(opts: {
+  name: string;                       // required
+  version?: string;                   // default "0.3.0"
+  tools: ToolDef[];                   // required (may be empty array)
+  resources?: (ResourceDef | ResourceTemplateDef)[];
+  prompts?: PromptDef[];
+  auth?: AuthProvider;                // apiKeyAuth(...) or oauthAuth(...)
+  plugins?: Plugin[];                 // auditLog(), rateLimit(...), ...
+}): McpKit
+
+tool({ name, description, input: z.object({...}), requiredScopes?, handler })
+  // handler: (input, ctx) => result | Promise<result>
+  // ctx: { transport: "stdio"|"http"|"direct", callerId, ip?, scopes? }
+
+resource({ uri, name, description?, mimeType?, handler: (ctx) => content })
+resourceTemplate({ uriTemplate: "shop://products/{id}", name, description?, mimeType?,
+                   handler: (params, ctx) => content })
+prompt({ name, description, args: z.object({...}), handler: (args, ctx) => string | messages })
+
+apiKeyAuth({ keys: string[] })        // Bearer or x-api-key, HTTP only
+oauthAuth({ issuer, audience, jwksUrl?, verify? })  // JWT validation only
+
+auditLog({ log?, store?, ttlMs? })
+rateLimit({ max, windowMs, store? })
+approval({ tools: string[] | ((tool, input) => boolean), approve? }) // fail-closed
+analytics({ onEvent?, store? })       // counters via mcp.stats()
+
+memoryStore(): McpStore               // default, per-instance
+redisStore(client): McpStore          // client needs get/set/incr/expire
+
+mcp.httpHandler(): (req: Request) => Promise<Response>  // Next.js: export const POST = mcp.httpHandler();
+mcp.stdio(): Promise<void>            // local agents, trusted, no auth check
+mcp.stats(): Record<string, ToolStats>
+```
+
+## Docs in this repo
+
+- docs/ai-guide.md — complete AI context file (start here)
+- docs/getting-started.md
+- docs/tools.md · docs/resources.md · docs/prompts.md
+- docs/auth.md · docs/plugins.md · docs/security.md
+- docs/nextjs.md · docs/api-reference.md
+- examples/shop-server.ts — stdio shop server
+- examples/nextjs-route.ts — Next.js route handler
+- AGENTS.md — instructions for AI agents in projects using mcpkit
+
+## Honest limits
+
+- OAuth is bearer-token validation only (resource server). mcpkit is NOT an
+  authorization server; use Auth0/Clerk/Better Auth/Keycloak as issuer.
+- Stateless streamable HTTP only: no sessions, resumability, sampling, or
+  server-initiated notifications.
+- Stdio is local/trusted: no auth is checked on stdio. Never expose stdio
+  to a network.
+- Rate limit / analytics / audit default to in-memory per instance; pass
+  redisStore(...) to share across instances. Shared-store analytics counts
+  are approximate under heavy concurrency.
+- No dashboard or hosted cloud. CLI is `mcpkit init` only.
+- API may change before 1.0.
