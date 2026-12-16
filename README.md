@@ -1,19 +1,21 @@
 # mcpkit
 
-**Next.js-first MCP framework for TypeScript.** Tools, auth, and plugins in one file — add an MCP server to your app in minutes, with the hard boring parts (auth, rate limits, audit logs, validation) handled for you.
+**Next.js-first MCP framework for TypeScript.** Tools, resources, prompts, auth, and plugins in one file — add an MCP server to your app in minutes, with the hard boring parts (auth, approvals, rate limits, audit logs, analytics, validation) handled for you.
 
-> Status: v0.1 prototype. API may change. Not yet published to npm.
+> Status: v0.2 prototype. API may change. Not yet published to npm.
 
 ## Install
 
 ```bash
 npm install mcpkit zod
+# or scaffold a starter server:
+npx mcpkit init
 ```
 
 ## Quick start
 
 ```ts
-import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "mcpkit";
+import { createMCP, tool, resource, prompt, apiKeyAuth, auditLog, rateLimit, approval, analytics } from "mcpkit";
 import { z } from "zod";
 
 export const mcp = createMCP({
@@ -64,17 +66,16 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 - Rate limiting is in-memory per instance — good for single-instance deploys, not a distributed limiter.
 - Tool handlers run with your app's privileges: validate inputs (Zod does), scope DB access, and treat tool arguments as untrusted.
 
-## Honest v1 limits
+## Honest limits
 
-- Tools only — no resources/prompts/sampling yet.
 - API-key auth only — no OAuth yet.
-- Stateless HTTP only — no sessions, resumability, or server-initiated notifications.
-- In-memory rate limit; audit log to stderr/console by default.
-- No dashboard yet.
+- Stateless HTTP only — no sessions, resumability, sampling, or server-initiated notifications.
+- Rate limit and analytics are in-memory per instance; audit log to stderr/console by default.
+- No dashboard or hosted cloud yet — mcpkit is a library that runs in your app.
 
 ## Examples
 
-- `examples/shop-server.ts` — stdio shop server.
+- `examples/shop-server.ts` — stdio shop server (tools, resource, template, prompt, approval-gated refund, analytics).
 - `examples/nextjs-route.ts` — Next.js route handler.
 
 ## License
