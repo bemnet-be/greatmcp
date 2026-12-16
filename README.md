@@ -3,7 +3,7 @@
 ## Add MCP to your Next.js app in 5 minutes.
 
 **Next.js-first MCP framework for TypeScript** — define tools, resources, and
-prompts with Zod; get API-key auth, approval gates, audit logs, rate limits,
+prompts with Zod; get API-key and OAuth auth, approval gates, audit logs, rate limits,
 and analytics built in. Agents get access. You keep control.
 
 ```ts
@@ -28,7 +28,7 @@ export const mcp = createMCP({
 export const POST = mcp.httpHandler();
 ```
 
-> Status: v0.2 prototype, MIT. API may change before 1.0. Not yet published to npm.
+> Status: v0.3 prototype, MIT. API may change before 1.0. Not yet published to npm.
 
 ## Why mcpkit
 
@@ -42,13 +42,14 @@ that removes boilerplate and security footguns — built on the official
 | Resources + resource templates | ✅ |
 | Prompts with typed arguments | ✅ |
 | API-key auth (Bearer / `x-api-key`, constant-time) | ✅ |
+| OAuth JWT validation via JWKS + per-tool scopes | ✅ |
 | Approval gates for sensitive tools (fail-closed) | ✅ |
 | Audit log (never logs args/secrets) | ✅ |
-| Rate limiting + analytics plugins | ✅ |
+| Rate limiting + analytics + audit, memory or Redis store | ✅ |
 | Next.js route handler (`httpHandler()`) | ✅ |
 | Stdio for Claude Code / Cursor / local agents | ✅ |
 | CLI scaffolding (`mcpkit init`) | ✅ |
-| OAuth, sessions, dashboard, hosted cloud | Roadmap |
+| Sessions, dashboard, hosted cloud, auth server | Roadmap |
 
 ## Install
 
@@ -112,14 +113,14 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 - Always configure `auth` for HTTP in production; without it the endpoint is open.
 - Keep API keys in environment variables; rotate if leaked. Keys are compared via SHA-256 + `timingSafeEqual` and never appear in audit logs.
 - Approval gates fail closed: no approver, denial, or approver error blocks the tool.
-- Rate limiting is in-memory per instance — good for single-instance deploys, not a distributed limiter.
+- Rate limiting/analytics/audit default to in-memory per instance; pass a Redis store (`redisStore`) to share across instances.
 - Tool handlers run with your app's privileges: validate inputs (Zod does), scope DB access, and treat tool arguments as untrusted.
 
 ## Honest limits
 
-- API-key auth only — no OAuth yet.
+- OAuth is bearer-token validation only (resource server) — mcpkit is not an authorization server; bring Auth0/Clerk/Better Auth/Keycloak as issuer.
 - Stateless HTTP only — no sessions, resumability, sampling, or server-initiated notifications.
-- Rate limit and analytics are in-memory per instance; audit log to stderr/console by default.
+- Analytics counters in a shared store are approximate under heavy concurrency; audit log to stderr/console by default, optionally persisted to store.
 - No dashboard or hosted cloud yet — mcpkit is a library that runs in your app.
 
 ## Examples
