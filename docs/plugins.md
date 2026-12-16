@@ -52,3 +52,30 @@ const timing = {
   afterCall: ({ tool, durationMs }) => console.error(tool, durationMs),
 };
 ```
+
+
+## Storage adapters
+
+`rateLimit`, `analytics`, and `auditLog` accept an optional `store`.
+Default is in-memory (per instance, resets on restart). For multiple
+instances, pass a Redis-backed store — mcpkit does not depend on a Redis
+package, you bring the client:
+
+```ts
+import Redis from "ioredis";
+import { redisStore, rateLimit, analytics, auditLog } from "mcpkit";
+
+const store = redisStore(new Redis(process.env.REDIS_URL));
+
+plugins: [
+  rateLimit({ max: 60, windowMs: 60_000, store }),
+  analytics({ store }),          // read back with plugin.statsAsync()
+  auditLog({ store, ttlMs: 30 * 24 * 3600_000 }),
+]
+```
+
+Any client with `get` / `set` / `incr` / `expire` works (ioredis,
+node-redis, Upstash). You can also implement the `McpStore` interface
+(`get` / `set` / `incr` with millisecond TTLs) for Postgres or other KV.
+Note: analytics counters in a shared store use get+set and are approximate
+under heavy concurrency; use the `onEvent` callback for exact pipelines.
