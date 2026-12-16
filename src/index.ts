@@ -12,6 +12,7 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z, type ZodTypeAny } from "zod";
+import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import { zodToJsonSchema } from "zod-to-json-schema";
 
 /* ------------------------------------------------------------------ types */
@@ -23,12 +24,16 @@ export interface ToolContext {
   callerId: string;
   /** Client IP when known (HTTP only). */
   ip?: string;
+  /** OAuth scopes granted to the caller, when authenticated via oauthAuth. */
+  scopes?: string[];
 }
 
 export interface ToolDef<S extends ZodTypeAny = ZodTypeAny, R = unknown> {
   name: string;
   description: string;
   input: S;
+  /** OAuth scopes required to call this tool. Enforced fail-closed. */
+  requiredScopes?: string[];
   handler: (input: z.infer<S>, ctx: ToolContext) => Promise<R> | R;
 }
 
@@ -53,10 +58,17 @@ export interface Plugin {
   }) => void | Promise<void>;
 }
 
+export interface AuthResult {
+  callerId: string;
+  scopes?: string[];
+}
+
 export interface AuthProvider {
   name: string;
-  /** Return a callerId if the request is authorized, else null. */
-  authenticate: (req: Request) => string | null;
+  /** Return caller identity if authorized, else null. May be async. */
+  authenticate: (
+    req: Request,
+  ) => string | AuthResult | null | Promise<string | AuthResult | null>;
 }
 
 export type ResourceContent =
@@ -134,6 +146,7 @@ export class McpKitError extends Error {
     | "RATE_LIMITED"
     | "NOT_FOUND"
     | "APPROVAL_DENIED"
+    | "FORBIDDEN"
     | "TOOL_ERROR";
   constructor(code: McpKitError["code"], message: string) {
     super(message);
@@ -205,47 +218,218 @@ export function apiKeyAuth(opts: { keys: string[] }): AuthProvider {
   };
 }
 
-/* ---------------------------------------------------------------- plugins */
 
-/** Structured audit log. Logs tool/time/duration/outcome — never args or secrets. */
-export function auditLog(
-  opts: { log?: (line: string) => void } = {},
-): Plugin {
-  const log = opts.log ?? ((line: string) => console.error(line));
-  return {
-    name: "audit-log",
-    afterCall({ tool: toolName, ctx, durationMs, ok, error }) {
-      log(
-        JSON.stringify({
-          type: "mcpkit.audit",
-          tool: toolName,
-          caller: ctx.callerId,
-          transport: ctx.transport,
-          durationMs: Math.round(durationMs),
-          ok,
-          ...(error ? { error } : {}),
-          at: new Date().toISOString(),
-        }),
+
+export interface OAuthAuthOptions {
+  /** Expected token issuer (iss), e.g. "https://your-tenant.auth0.com/". */
+  issuer: string;
+  /** Expected audience (aud) — your MCP server identifier. */
+  audience: string;
+  /** JWKS endpoint. Defaults to `${issuer}/.well-known/jwks.json`. */
+  jwksUrl?: string;
+  /**
+   * Custom verifier escape hatch: return the verified payload or throw.
+   * Use for non-JWKS setups or tests. When set, jwksUrl is ignored.
+   */
+  verify?: (token: string) => Promise<JWTPayload>;
+}
+
+/**
+ * OAuth 2.1 bearer-token validation for HTTP transport.
+ * Validates JWT signature via the issuer JWKS, plus exp / iss / aud.
+ * Scopes come from the `scope` (space-separated) or `scp` (array) claim and
+ * land on ctx.scopes; tool `requiredScopes` are enforced fail-closed.
+ *
+ * This is resource-server validation only — mcpkit is NOT an authorization
+ * server. Use Auth0, Clerk, Better Auth, Keycloak, etc. as the issuer.
+ */
+export function oauthAuth(opts: OAuthAuthOptions): AuthProvider {
+  const jwks = opts.verify
+    ? null
+    : createRemoteJWKSet(
+        new URL(
+          opts.jwksUrl ??
+            `${opts.issuer.replace(/\/$/, "")}/.well-known/jwks.json`,
+        ),
       );
+  return {
+    name: "oauth",
+    async authenticate(req: Request): Promise<AuthResult | null> {
+      const header = req.headers.get("authorization") ?? "";
+      const match = /^Bearer\s+(.+)$/i.exec(header);
+      if (!match) return null;
+      const token = match[1].trim();
+      try {
+        let payload: JWTPayload;
+        if (opts.verify) {
+          payload = await opts.verify(token);
+          if (payload.iss !== opts.issuer) return null;
+          const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+          if (!aud.includes(opts.audience)) return null;
+          if (payload.exp !== undefined && payload.exp * 1000 <= Date.now())
+            return null;
+        } else {
+          const verified = await jwtVerify(token, jwks!, {
+            issuer: opts.issuer,
+            audience: opts.audience,
+          });
+          payload = verified.payload;
+        }
+        const rawScope =
+          (payload as Record<string, unknown>).scope ??
+          (payload as Record<string, unknown>).scp;
+        const scopes = Array.isArray(rawScope)
+          ? rawScope.map(String)
+          : typeof rawScope === "string"
+            ? rawScope.split(/\s+/).filter(Boolean)
+            : [];
+        const callerId =
+          (typeof payload.sub === "string" && payload.sub) ||
+          (typeof (payload as Record<string, unknown>).client_id === "string" &&
+            ((payload as Record<string, unknown>).client_id as string)) ||
+          "oauth";
+        return { callerId, scopes };
+      } catch {
+        return null;
+      }
     },
   };
 }
 
-/** In-memory fixed-window rate limit per caller (key identity or IP). */
-export function rateLimit(opts: { max: number; windowMs: number }): Plugin {
-  const buckets = new Map<string, { count: number; resetAt: number }>();
+/* ------------------------------------------------------------------ store */
+
+/**
+ * Minimal async key-value store used by rateLimit / analytics / auditLog.
+ * Default is in-memory (per instance). Pass a Redis-backed store to share
+ * state across instances. Values are strings; TTLs are milliseconds.
+ */
+export interface McpStore {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string, ttlMs?: number): Promise<void>;
+  /** Atomically increment a counter; sets TTL when the counter is created. */
+  incr(key: string, ttlMs?: number): Promise<number>;
+}
+
+/** Default in-memory store. State resets on restart and is per-instance. */
+export function memoryStore(): McpStore {
+  const data = new Map<string, { value: string; expiresAt?: number }>();
+  const alive = (key: string) => {
+    const entry = data.get(key);
+    if (!entry) return null;
+    if (entry.expiresAt !== undefined && Date.now() >= entry.expiresAt) {
+      data.delete(key);
+      return null;
+    }
+    return entry;
+  };
+  return {
+    async get(key) {
+      return alive(key)?.value ?? null;
+    },
+    async set(key, value, ttlMs) {
+      data.set(key, {
+        value,
+        expiresAt: ttlMs ? Date.now() + ttlMs : undefined,
+      });
+    },
+    async incr(key, ttlMs) {
+      const entry = alive(key);
+      const next = (entry ? Number(entry.value) || 0 : 0) + 1;
+      data.set(key, {
+        value: String(next),
+        expiresAt: entry?.expiresAt ?? (ttlMs ? Date.now() + ttlMs : undefined),
+      });
+      return next;
+    },
+  };
+}
+
+/** Minimal Redis-like client (ioredis, node-redis, Upstash all fit). */
+export interface RedisClientLike {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<unknown>;
+  incr(key: string): Promise<number>;
+  expire(key: string, seconds: number): Promise<unknown>;
+}
+
+/**
+ * Redis-backed store. mcpkit does not depend on a Redis package — pass your
+ * own client:
+ *   import Redis from "ioredis";
+ *   const store = redisStore(new Redis(process.env.REDIS_URL));
+ * Upstash: redisStore(redis) where redis has get/set/incr/expire.
+ */
+export function redisStore(client: RedisClientLike): McpStore {
+  return {
+    get: (key) => client.get(key),
+    async set(key, value, ttlMs) {
+      await client.set(key, value);
+      if (ttlMs) await client.expire(key, Math.ceil(ttlMs / 1000));
+    },
+    async incr(key, ttlMs) {
+      const count = await client.incr(key);
+      if (count === 1 && ttlMs) {
+        await client.expire(key, Math.ceil(ttlMs / 1000));
+      }
+      return count;
+    },
+  };
+}
+
+/* ---------------------------------------------------------------- plugins */
+
+/**
+ * Structured audit log. Logs tool/time/duration/outcome — never args or
+ * secrets. With `store`, each entry is also persisted as JSON under
+ * `mcpkit:audit:<timestamp>:<random>` (optional TTL) for later querying.
+ */
+export function auditLog(
+  opts: { log?: (line: string) => void; store?: McpStore; ttlMs?: number } = {},
+): Plugin {
+  const log = opts.log ?? ((line: string) => console.error(line));
+  return {
+    name: "audit-log",
+    async afterCall({ tool: toolName, ctx, durationMs, ok, error }) {
+      const entry = {
+        type: "mcpkit.audit",
+        tool: toolName,
+        caller: ctx.callerId,
+        transport: ctx.transport,
+        durationMs: Math.round(durationMs),
+        ok,
+        ...(error ? { error } : {}),
+        at: new Date().toISOString(),
+      };
+      log(JSON.stringify(entry));
+      if (opts.store) {
+        const key = `mcpkit:audit:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+        await opts.store.set(key, JSON.stringify(entry), opts.ttlMs);
+      }
+    },
+  };
+}
+
+/**
+ * Fixed-window rate limit per caller (key identity or IP).
+ * Default store is in-memory per instance; pass redisStore(...) to share
+ * limits across instances.
+ */
+export function rateLimit(opts: {
+  max: number;
+  windowMs: number;
+  store?: McpStore;
+}): Plugin {
+  const store = opts.store ?? memoryStore();
   return {
     name: "rate-limit",
-    beforeCall({ ctx }) {
-      const now = Date.now();
+    async beforeCall({ ctx }) {
       const id = ctx.callerId !== "anonymous" ? ctx.callerId : (ctx.ip ?? "anonymous");
-      let bucket = buckets.get(id);
-      if (!bucket || now >= bucket.resetAt) {
-        bucket = { count: 0, resetAt: now + opts.windowMs };
-        buckets.set(id, bucket);
-      }
-      bucket.count += 1;
-      if (bucket.count > opts.max) {
+      const windowStart = Math.floor(Date.now() / opts.windowMs);
+      const count = await store.incr(
+        `mcpkit:ratelimit:${id}:${windowStart}`,
+        opts.windowMs,
+      );
+      if (count > opts.max) {
         throw new McpKitError(
           "RATE_LIMITED",
           `Rate limit exceeded: max ${opts.max} calls per ${opts.windowMs}ms`,
@@ -307,19 +491,25 @@ export interface AnalyticsEvent {
 
 export interface AnalyticsPlugin extends Plugin {
   stats: () => Record<string, ToolStats>;
+  /** Read counters back from the configured store (shared across instances). */
+  statsAsync: () => Promise<Record<string, ToolStats>>;
 }
 
 /**
- * In-memory analytics: calls/errors/avg duration per tool via mcp.stats(),
- * plus optional onEvent callback. Never stores args or secrets.
+ * Analytics: calls/errors/avg duration per tool via mcp.stats(), plus
+ * optional onEvent callback. Never stores args or secrets. With `store`,
+ * counters are persisted as JSON per tool (read back with statsAsync());
+ * note get+set is not atomic, so under heavy concurrency counts are
+ * approximate — use onEvent to a real analytics pipeline for exactness.
  */
 export function analytics(
-  opts: { onEvent?: (event: AnalyticsEvent) => void } = {},
+  opts: { onEvent?: (event: AnalyticsEvent) => void; store?: McpStore } = {},
 ): AnalyticsPlugin {
   const counters = new Map<string, ToolStats>();
+  const seenTools = new Set<string>();
   return {
     name: "analytics",
-    afterCall({ tool: toolName, ctx, durationMs, ok, error }) {
+    async afterCall({ tool: toolName, ctx, durationMs, ok, error }) {
       const at = new Date().toISOString();
       let entry = counters.get(toolName);
       if (!entry) {
@@ -344,6 +534,32 @@ export function analytics(
       } catch {
         /* analytics callbacks must never break tool calls */
       }
+      seenTools.add(toolName);
+      if (opts.store) {
+        try {
+          await opts.store.set(
+            `mcpkit:analytics:${toolName}`,
+            JSON.stringify(entry),
+          );
+        } catch {
+          /* store failures must never break tool calls */
+        }
+      }
+    },
+    async statsAsync() {
+      if (!opts.store) return this.stats();
+      const out: Record<string, ToolStats> = {};
+      for (const toolName of seenTools) {
+        const raw = await opts.store.get(`mcpkit:analytics:${toolName}`);
+        if (raw) {
+          try {
+            out[toolName] = JSON.parse(raw) as ToolStats;
+          } catch {
+            /* ignore corrupt entries */
+          }
+        }
+      }
+      return out;
     },
     stats() {
       return Object.fromEntries(
@@ -367,7 +583,7 @@ export class McpKit {
 
   constructor(opts: McpKitOptions) {
     this.name = opts.name;
-    this.version = opts.version ?? "0.2.0";
+    this.version = opts.version ?? "0.3.0";
     this.auth = opts.auth;
     this.plugins = opts.plugins ?? [];
     for (const t of opts.tools) {
@@ -581,6 +797,16 @@ export class McpKit {
           .join("; ");
         throw new McpKitError("VALIDATION", `Invalid input for "${name}": ${issues}`);
       }
+      if (def.requiredScopes?.length) {
+        const granted = new Set(ctx.scopes ?? []);
+        const missing = def.requiredScopes.filter((sc) => !granted.has(sc));
+        if (missing.length) {
+          throw new McpKitError(
+            "FORBIDDEN",
+            `Tool "${name}" requires scope(s): ${missing.join(", ")}`,
+          );
+        }
+      }
       for (const p of this.plugins)
         await p.beforeCall?.({ tool: name, ctx, input: parsed.data });
       const result = await def.handler(parsed.data, ctx);
@@ -682,19 +908,28 @@ export class McpKit {
   httpHandler(): (req: Request) => Promise<Response> {
     return async (req: Request) => {
       let callerId = "anonymous";
+      let scopes: string[] | undefined;
       if (this.auth) {
-        const id = this.auth.authenticate(req);
-        if (!id) {
+        const result = await this.auth.authenticate(req);
+        if (!result) {
           return Response.json(
-            { error: "Unauthorized: valid API key required" },
-            { status: 401 },
+            { error: "Unauthorized" },
+            {
+              status: 401,
+              headers: { "WWW-Authenticate": "Bearer" },
+            },
           );
         }
-        callerId = id;
+        if (typeof result === "string") {
+          callerId = result;
+        } else {
+          callerId = result.callerId;
+          scopes = result.scopes;
+        }
       }
       const ip =
         req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
-      const server = this.buildServer({ transport: "http", callerId, ip });
+      const server = this.buildServer({ transport: "http", callerId, ip, scopes });
       const transport = new WebStandardStreamableHTTPServerTransport({
         sessionIdGenerator: undefined, // stateless
         enableJsonResponse: true,
