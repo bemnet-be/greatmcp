@@ -1,0 +1,58 @@
+# API reference
+
+## createMCP(options) → McpKit
+
+```ts
+createMCP({
+  name: string,
+  version?: string,
+  tools: ToolDef[],
+  resources?: (ResourceDef | ResourceTemplateDef)[],
+  prompts?: PromptDef[],
+  auth?: AuthProvider,
+  plugins?: Plugin[],
+})
+```
+
+### McpKit methods
+
+| Method | Description |
+| --- | --- |
+| `httpHandler()` | Web-standard handler for Next.js route handlers. Stateless streamable HTTP, JSON responses. |
+| `stdio()` | Serve local agents over stdio (trusted, no key check). |
+| `callTool(name, args, ctx?)` | Direct dispatch: validation → plugins → handler. Throws `McpKitError`. |
+| `listTools()` | Tools with JSON Schema inputs. |
+| `listResources()` / `listResourceTemplates()` | Resource listings. |
+| `readResource(uri, ctx?)` | Read exact or templated resource. |
+| `listPrompts()` / `getPrompt(name, args?, ctx?)` | Prompt listing and rendering with Zod-validated string arguments. |
+| `stats()` | Aggregated plugin counters (analytics). No args/secrets. |
+
+## Constructors
+
+- `tool({ name, description, input, handler })`
+- `resource({ uri, name, description?, mimeType?, handler })`
+- `resourceTemplate({ uriTemplate, name, description?, mimeType?, handler })`
+- `prompt({ name, description, args, handler })`
+- `apiKeyAuth({ keys })`
+- `auditLog({ log? })`, `rateLimit({ max, windowMs })`
+- `approval({ tools, approve? })` — fail-closed human gate.
+- `analytics({ onEvent? })` — counters + events; read via `mcp.stats()`.
+
+## Context
+
+Handlers receive `ctx: { transport: "stdio" | "http" | "direct", callerId, ip? }`.
+Approval callbacks additionally receive `{ tool, input }` (validated input).
+
+## Errors
+
+`McpKitError` codes: `VALIDATION`, `UNAUTHORIZED`, `RATE_LIMITED`,
+`NOT_FOUND`, `APPROVAL_DENIED`, `TOOL_ERROR`. Over the protocol, tool
+failures return `isError` content; HTTP auth failure returns `401`.
+
+## CLI
+
+```bash
+npx mcpkit init [dir]
+```
+
+Writes `mcp-server.ts` and `.env.example`; refuses to overwrite existing files.
