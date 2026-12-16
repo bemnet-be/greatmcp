@@ -18,3 +18,12 @@
   front for multi-instance or serverless deployments.
 - **Errors:** handler error messages are returned to the client. Do not put
   secrets, SQL, or internal paths in thrown error messages.
+
+
+## OAuth
+
+`oauthAuth` validates JWT bearer tokens against the issuer JWKS with
+exp/iss/aud checks and per-tool scope enforcement (fail closed). mcpkit does
+not issue tokens and is not an authorization server; use a real identity
+provider. Keep audiences specific to your MCP server, use short token
+lifetimes, and require scopes on every sensitive tool.
