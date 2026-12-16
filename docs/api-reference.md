@@ -56,3 +56,15 @@ npx mcpkit init [dir]
 ```
 
 Writes `mcp-server.ts` and `.env.example`; refuses to overwrite existing files.
+
+
+## v0.3 additions
+
+- `oauthAuth({ issuer, audience, jwksUrl?, verify? })` — OAuth JWT bearer
+  validation via JWKS (signature, exp, iss, aud); scopes on `ctx.scopes`.
+- `tool({ ..., requiredScopes })` — per-tool scope enforcement, fail-closed
+  (`FORBIDDEN` error when missing).
+- `memoryStore()` / `redisStore(client)` / `McpStore` — storage adapters for
+  `rateLimit({ store })`, `analytics({ store })` (+ `statsAsync()`),
+  `auditLog({ store, ttlMs })`.
+- `AuthProvider.authenticate` may be async and return `{ callerId, scopes }`.
