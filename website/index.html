@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mcpkit — Add MCP to your Next.js app in 5 minutes</title>
+<meta name="description" content="Next.js-first MCP framework for TypeScript: tools, resources, prompts, API-key and OAuth auth, approval gates, audit logs, rate limits. MIT, runs in your app.">
+<style>
+  :root{--bg:#0b0f0e;--card:#121a17;--line:#22302a;--text:#e8f3ee;--muted:#9db8ab;--accent:#1d9e75;--accent2:#0f6e56;--code:#0e1512}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:var(--accent)} .wrap{max-width:1024px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;background:rgba(11,15,14,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--accent)}
+  nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:15px} nav a:hover{color:var(--text)}
+  .hero{padding:72px 0 48px;text-align:center}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--muted);font-size:13px;margin-bottom:20px}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.08;margin:0 0 18px;letter-spacing:-1.5px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:clamp(16px,2.4vw,20px);max-width:680px;margin:0 auto 28px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+  .btn{display:inline-block;padding:12px 24px;border-radius:10px;font-weight:700;text-decoration:none}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .btn-ghost{border:1px solid var(--line);color:var(--text)}
+  .install{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:15px}
+  section{padding:44px 0} h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.8px;margin:0 0 10px}
+  .lead{color:var(--muted);max-width:720px;margin:0 0 26px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:20px;overflow-x:auto;font-size:14px;line-height:1.55}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:15px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+  th{color:var(--muted);font-weight:600} tr:last-child td{border-bottom:0}
+  .yes{color:var(--accent);font-weight:700}.no{color:var(--muted)}
+  ul.limits{color:var(--muted);padding-left:20px} ul.limits li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:560px){nav a{margin-left:12px}.hero{padding:48px 0 32px}pre{font-size:12.5px;padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">mcp<span>kit</span></div>
+  <nav><a href="#quickstart">Quickstart</a><a href="#features">Features</a><a href="#security">Security</a><a href="#limits">Limits</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="badge">TypeScript · MIT · Runs in your app · No hosted bill</div>
+    <h1>Add MCP to your Next.js app<br><span class="grad">in 5 minutes</span></h1>
+    <p class="sub">Define tools, resources, and prompts with Zod. Get API-key and OAuth auth, approval gates, audit logs, and rate limits built in — the safe path, by default.</p>
+    <div class="cta"><a class="btn btn-primary" href="#quickstart">Get started</a><a class="btn btn-ghost" href="#features">See features</a></div>
+    <div class="install">npm install mcpkit zod</div>
+  </div>
+
+  <section id="quickstart">
+    <h2>Quickstart</h2>
+    <p class="lead">One file defines your MCP server. Mount it in Next.js with one line, or run it locally over stdio for desktop agents.</p>
+<pre><code>import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "mcpkit";
+import { z } from "zod";
+
+export const mcp = createMCP({
+  name: "my-shop",
+  auth: apiKeyAuth({ keys: [process.env.MCP_API_KEY!] }),
+  plugins: [auditLog(), rateLimit({ max: 60, windowMs: 60_000 })],
+  tools: [
+    tool({
+      name: "get_sales",
+      description: "Today's sales total",
+      input: z.object({ date: z.string().optional() }),
+      handler: async ({ date }) =&gt; ({ total: 12500, currency: "ETB", date }),
+    }),
+  ],
+});
+
+// app/api/mcp/route.ts
+export const POST = mcp.httpHandler();</code></pre>
+  </section>
+
+  <section id="features">
+    <h2>Everything agents need, nothing they should not</h2>
+    <p class="lead">The raw MCP SDK gives you protocol plumbing. mcpkit gives you the product layer: auth, safety, and observability.</p>
+    <div class="grid">
+      <div class="card"><h3>Tools, resources, prompts</h3><p>Full MCP surface with Zod-validated inputs and JSON Schema tool listing.</p></div>
+      <div class="card"><h3>API-key + OAuth auth</h3><p>Constant-time API keys, or JWT bearer validation via JWKS with scope enforcement per tool.</p></div>
+      <div class="card"><h3>Approval gates</h3><p>Sensitive tools like refunds require human approval. Fail closed by default.</p></div>
+      <div class="card"><h3>Audit log + analytics</h3><p>Every call logged with outcome and duration. Never args, never secrets.</p></div>
+      <div class="card"><h3>Rate limits that scale</h3><p>Memory by default, Redis store adapter to share limits across instances.</p></div>
+      <div class="card"><h3>Next.js-first</h3><p>Web-standard handler for route handlers, plus stdio for local agents. CLI scaffolding included.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why not just the raw SDK?</h2>
+    <table>
+      <tr><th>Capability</th><th>mcpkit</th><th>Raw SDK + boilerplate</th></tr>
+      <tr><td>Tools / resources / prompts</td><td class="yes">Built in</td><td class="no">Manual handlers</td></tr>
+      <tr><td>Auth (API key + OAuth scopes)</td><td class="yes">Built in</td><td class="no">You build it</td></tr>
+      <tr><td>Approval gates</td><td class="yes">Built in</td><td class="no">You build it</td></tr>
+      <tr><td>Audit / analytics / rate limit</td><td class="yes">Plugins</td><td class="no">You build it</td></tr>
+      <tr><td>Next.js mounting</td><td class="yes">One line</td><td class="no">Transport wiring</td></tr>
+    </table>
+  </section>
+
+  <section id="security">
+    <h2>Security defaults</h2>
+    <p class="lead">Agents are powerful callers. mcpkit assumes every call needs identity, limits, and a paper trail.</p>
+    <div class="grid">
+      <div class="card"><h3>Fail closed</h3><p>Missing scopes, missing approver, bad tokens: denied, not waved through.</p></div>
+      <div class="card"><h3>No secret logging</h3><p>Audit and analytics record tool, caller, duration, outcome — never arguments or keys.</p></div>
+      <div class="card"><h3>Your infrastructure</h3><p>Runs in your app, your data stays yours. Bring your own identity provider.</p></div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2>Honest limits</h2>
+    <ul class="limits">
+      <li>OAuth support is bearer-token validation (resource server). mcpkit is not an authorization server — use Auth0, Clerk, Better Auth, or Keycloak as issuer.</li>
+      <li>Stateless HTTP only: no sessions, notifications, or sampling yet.</li>
+      <li>Analytics counters in a shared store are approximate under heavy concurrency; use the event callback for exact pipelines.</li>
+      <li>Early software (0.3.x): API may change before 1.0. Feedback welcome.</li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="wrap">mcpkit · MIT License · Built by Bemnet Jemal in Addis Ababa</div></footer>
+</body>
+</html>
