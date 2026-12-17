@@ -150,7 +150,11 @@ agents working inside a project that uses greatmcp.
 
 ## Contributing
 
-Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and PRs welcome from anyone — see [CONTRIBUTING.md](CONTRIBUTING.md)
+and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). New here? Start with a
+[good first issue](https://github.com/bemnet-be/greatmcp/labels/good%20first%20issue)
+or a [help wanted](https://github.com/bemnet-be/greatmcp/labels/help%20wanted)
+task. AI-assisted PRs are welcome if tests pass and you can explain the change.
 Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 ## License
