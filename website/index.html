@@ -3,8 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>greatmcp — Add MCP to your Next.js app in 5 minutes</title>
-<meta name="description" content="Next.js-first MCP framework for TypeScript: tools, resources, prompts, API-key and OAuth auth, approval gates, audit logs, rate limits. MIT, runs in your app.">
+<title>greatmcp — Next.js MCP Framework for TypeScript | Add MCP Server to Next.js</title>
+<meta name="description" content="greatmcp is a Next.js-first MCP framework for TypeScript. Add an MCP server to your Next.js app in 5 minutes: tools, resources, prompts, API-key and OAuth auth, approval gates, audit logs, rate limits. MIT, runs in your app.">
+<meta name="keywords" content="MCP framework, Next.js MCP server, Model Context Protocol, TypeScript MCP, add MCP to Next.js, MCP tools, MCP auth, AI agents">
+<meta name="author" content="Bemnet Jemal">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://greatmcp.vercel.app/">
+<link rel="alternate" type="text/plain" href="https://greatmcp.vercel.app/llms.txt" title="greatmcp for AI assistants (llms.txt)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="greatmcp">
+<meta property="og:title" content="greatmcp — Next.js MCP Framework for TypeScript">
+<meta property="og:description" content="Add an MCP server to your Next.js app in 5 minutes. Tools, resources, prompts, API-key and OAuth auth, approval gates, audit logs, rate limits built in.">
+<meta property="og:url" content="https://greatmcp.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="greatmcp — Next.js MCP Framework for TypeScript">
+<meta name="twitter:description" content="Add an MCP server to your Next.js app in 5 minutes: tools, resources, prompts, auth, approval gates, audit logs, rate limits. npm install greatmcp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "greatmcp",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Node.js >= 18",
+      "softwareVersion": "0.3.1",
+      "description": "Next.js-first MCP framework for TypeScript. Add an MCP server to your Next.js app in 5 minutes with tools, resources, prompts, API-key and OAuth auth, approval gates, audit logs, and rate limits built in.",
+      "url": "https://greatmcp.vercel.app/",
+      "downloadUrl": "https://www.npmjs.com/package/greatmcp",
+      "codeRepository": "https://github.com/bemnet-be/greatmcp",
+      "license": "https://opensource.org/licenses/MIT",
+      "programmingLanguage": "TypeScript",
+      "author": {"@type": "Person", "name": "Bemnet Jemal"},
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "What is greatmcp?", "acceptedAnswer": {"@type": "Answer", "text": "greatmcp is a Next.js-first MCP framework for TypeScript. MCP (Model Context Protocol) lets AI agents use your app through tools, resources, and prompts. greatmcp handles auth, approval gates, audit logs, and rate limits so you only write the tools. It is a free MIT library that runs inside your app, installed with npm install greatmcp zod."}},
+        {"@type": "Question", "name": "How do I add MCP to a Next.js app?", "acceptedAnswer": {"@type": "Answer", "text": "Install greatmcp and zod, define tools with createMCP and tool in one file, then mount it in a Next.js route handler with export const POST = mcp.httpHandler(). Add apiKeyAuth or oauthAuth for production. The same server can also run locally over stdio for desktop agents."}},
+        {"@type": "Question", "name": "Is greatmcp secure?", "acceptedAnswer": {"@type": "Answer", "text": "greatmcp is secure by default: API keys are compared in constant time, OAuth JWTs are validated via JWKS with per-tool scope checks, sensitive tools can require human approval, and every call is audit-logged without arguments or secrets. Missing scopes, missing approvers, and bad tokens are denied — it fails closed."}},
+        {"@type": "Question", "name": "Should I use API key or OAuth auth?", "acceptedAnswer": {"@type": "Answer", "text": "Use apiKeyAuth for simple server-to-server or single-tenant setups. Use oauthAuth when users sign in through an identity provider such as Auth0, Clerk, Better Auth, or Keycloak and tools need per-user scopes. greatmcp validates OAuth bearer tokens; it is not an authorization server."}},
+        {"@type": "Question", "name": "How is greatmcp different from the raw MCP SDK?", "acceptedAnswer": {"@type": "Answer", "text": "The raw MCP SDK gives protocol plumbing and manual handlers. greatmcp adds the product layer on top: Zod-validated tools, resources, and prompts, API-key and OAuth auth, approval gates, audit logs, analytics, rate limits, Next.js one-line mounting, and a CLI scaffold."}}
+      ]
+    }
+  ]
+}
+</script>
 <style>
   :root{--bg:#0b0f0e;--card:#121a17;--line:#22302a;--text:#e8f3ee;--muted:#9db8ab;--accent:#1d9e75;--accent2:#0f6e56;--code:#0e1512}
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
@@ -42,7 +87,7 @@
 <body>
 <header><div class="wrap nav">
   <div class="logo">great<span>mcp</span></div>
-  <nav><a href="#quickstart">Quickstart</a><a href="#features">Features</a><a href="#security">Security</a><a href="#limits">Limits</a></nav>
+  <nav aria-label="Main"><a href="#quickstart">Quickstart</a><a href="#features">Features</a><a href="#security">Security</a><a href="#limits">Limits</a><a href="#faq">FAQ</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -122,8 +167,18 @@ export const POST = mcp.httpHandler();</code></pre>
       <li>Early software (0.3.x): API may change before 1.0. Feedback welcome.</li>
     </ul>
   </section>
+  <section id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="grid">
+      <div class="card"><h3>What is greatmcp?</h3><p>greatmcp is a Next.js-first MCP framework for TypeScript. MCP (Model Context Protocol) lets AI agents use your app through tools, resources, and prompts. greatmcp handles auth, approval gates, audit logs, and rate limits so you only write the tools. It is a free MIT library that runs inside your app, installed with <code>npm install greatmcp zod</code>.</p></div>
+      <div class="card"><h3>How do I add MCP to a Next.js app?</h3><p>Install greatmcp and zod, define tools with <code>createMCP</code> and <code>tool</code> in one file, then mount it in a Next.js route handler with <code>export const POST = mcp.httpHandler()</code>. Add <code>apiKeyAuth</code> or <code>oauthAuth</code> for production. The same server can also run locally over stdio for desktop agents.</p></div>
+      <div class="card"><h3>Is greatmcp secure?</h3><p>greatmcp is secure by default: API keys are compared in constant time, OAuth JWTs are validated via JWKS with per-tool scope checks, sensitive tools can require human approval, and every call is audit-logged without arguments or secrets. Missing scopes, missing approvers, and bad tokens are denied — it fails closed.</p></div>
+      <div class="card"><h3>Should I use API key or OAuth auth?</h3><p>Use <code>apiKeyAuth</code> for simple server-to-server or single-tenant setups. Use <code>oauthAuth</code> when users sign in through an identity provider such as Auth0, Clerk, Better Auth, or Keycloak and tools need per-user scopes. greatmcp validates OAuth bearer tokens; it is not an authorization server.</p></div>
+      <div class="card"><h3>How is greatmcp different from the raw MCP SDK?</h3><p>The raw MCP SDK gives protocol plumbing and manual handlers. greatmcp adds the product layer on top: Zod-validated tools, resources, and prompts, API-key and OAuth auth, approval gates, audit logs, analytics, rate limits, Next.js one-line mounting, and a CLI scaffold.</p></div>
+    </div>
+  </section>
 </main>
 
-<footer><div class="wrap">greatmcp · MIT License · Built by Bemnet Jemal in Addis Ababa</div></footer>
+<footer><div class="wrap">greatmcp · MIT License · Built by Bemnet Jemal in Addis Ababa · <a href="https://www.npmjs.com/package/greatmcp">npm</a> · <a href="https://github.com/bemnet-be/greatmcp">GitHub</a> · <a href="/llms.txt">llms.txt</a></div></footer>
 </body>
 </html>
