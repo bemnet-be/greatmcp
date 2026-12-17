@@ -1,6 +1,6 @@
 {
   "name": "greatmcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Next.js-first MCP framework for TypeScript \u2014 tools, resources, prompts, auth, plugins in one file.",
   "type": "module",
   "license": "MIT",
@@ -48,7 +48,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/bemnet-be/greatmcp"
+    "url": "git+https://github.com/bemnet-be/greatmcp.git"
   },
-  "homepage": "https://github.com/bemnet-be/greatmcp"
+  "homepage": "https://greatmcp.vercel.app"
 }
