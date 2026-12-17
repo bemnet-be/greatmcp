@@ -28,7 +28,7 @@ export const mcp = createMCP({
 export const POST = mcp.httpHandler();
 ```
 
-> Status: v0.3 prototype, MIT. API may change before 1.0. Not yet published to npm.
+> Status: v0.3, MIT, live on npm. API may change before 1.0.
 
 ## Why greatmcp
 
