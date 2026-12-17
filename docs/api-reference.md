@@ -1,6 +1,6 @@
 # API reference
 
-## createMCP(options) → McpKit
+## createMCP(options) → GreatMcp
 
 ```ts
 createMCP({
@@ -14,13 +14,13 @@ createMCP({
 })
 ```
 
-### McpKit methods
+### GreatMcp methods
 
 | Method | Description |
 | --- | --- |
 | `httpHandler()` | Web-standard handler for Next.js route handlers. Stateless streamable HTTP, JSON responses. |
 | `stdio()` | Serve local agents over stdio (trusted, no key check). |
-| `callTool(name, args, ctx?)` | Direct dispatch: validation → plugins → handler. Throws `McpKitError`. |
+| `callTool(name, args, ctx?)` | Direct dispatch: validation → plugins → handler. Throws `GreatMcpError`. |
 | `listTools()` | Tools with JSON Schema inputs. |
 | `listResources()` / `listResourceTemplates()` | Resource listings. |
 | `readResource(uri, ctx?)` | Read exact or templated resource. |
@@ -45,14 +45,14 @@ Approval callbacks additionally receive `{ tool, input }` (validated input).
 
 ## Errors
 
-`McpKitError` codes: `VALIDATION`, `UNAUTHORIZED`, `RATE_LIMITED`,
+`GreatMcpError` codes: `VALIDATION`, `UNAUTHORIZED`, `RATE_LIMITED`,
 `NOT_FOUND`, `APPROVAL_DENIED`, `TOOL_ERROR`. Over the protocol, tool
 failures return `isError` content; HTTP auth failure returns `401`.
 
 ## CLI
 
 ```bash
-npx mcpkit init [dir]
+npx greatmcp init [dir]
 ```
 
 Writes `mcp-server.ts` and `.env.example`; refuses to overwrite existing files.

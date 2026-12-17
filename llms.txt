@@ -1,4 +1,4 @@
-# mcpkit
+# greatmcp
 
 > Next.js-first MCP framework for TypeScript. Define tools, resources, and
 > prompts with Zod; get API-key and OAuth auth, approval gates, audit logs,
@@ -7,16 +7,16 @@
 
 ## For AI coding assistants
 
-Read `docs/ai-guide.md` in this repo before writing mcpkit code. It is the
+Read `docs/ai-guide.md` in this repo before writing greatmcp code. It is the
 complete, self-contained API reference with exact signatures and working
 examples. Do not invent APIs, options, or imports that are not listed there.
 
 ## Install
 
 ```bash
-npm install mcpkit zod
+npm install greatmcp zod
 # or scaffold a starter server:
-npx mcpkit init
+npx greatmcp init
 ```
 
 ## Core API (exact signatures)
@@ -26,8 +26,8 @@ import {
   createMCP, tool, resource, resourceTemplate, prompt,
   apiKeyAuth, oauthAuth,
   auditLog, rateLimit, approval, analytics,
-  memoryStore, redisStore, McpKit, McpKitError,
-} from "mcpkit";
+  memoryStore, redisStore, GreatMcp, GreatMcpError,
+} from "greatmcp";
 import { z } from "zod";
 
 createMCP(opts: {
@@ -38,7 +38,7 @@ createMCP(opts: {
   prompts?: PromptDef[];
   auth?: AuthProvider;                // apiKeyAuth(...) or oauthAuth(...)
   plugins?: Plugin[];                 // auditLog(), rateLimit(...), ...
-}): McpKit
+}): GreatMcp
 
 tool({ name, description, input: z.object({...}), requiredScopes?, handler })
   // handler: (input, ctx) => result | Promise<result>
@@ -74,11 +74,11 @@ mcp.stats(): Record<string, ToolStats>
 - docs/nextjs.md · docs/api-reference.md
 - examples/shop-server.ts — stdio shop server
 - examples/nextjs-route.ts — Next.js route handler
-- AGENTS.md — instructions for AI agents in projects using mcpkit
+- AGENTS.md — instructions for AI agents in projects using greatmcp
 
 ## Honest limits
 
-- OAuth is bearer-token validation only (resource server). mcpkit is NOT an
+- OAuth is bearer-token validation only (resource server). greatmcp is NOT an
   authorization server; use Auth0/Clerk/Better Auth/Keycloak as issuer.
 - Stateless streamable HTTP only: no sessions, resumability, sampling, or
   server-initiated notifications.
@@ -87,5 +87,5 @@ mcp.stats(): Record<string, ToolStats>
 - Rate limit / analytics / audit default to in-memory per instance; pass
   redisStore(...) to share across instances. Shared-store analytics counts
   are approximate under heavy concurrency.
-- No dashboard or hosted cloud. CLI is `mcpkit init` only.
+- No dashboard or hosted cloud. CLI is `greatmcp init` only.
 - API may change before 1.0.

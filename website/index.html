@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mcpkit — Add MCP to your Next.js app in 5 minutes</title>
+<title>greatmcp — Add MCP to your Next.js app in 5 minutes</title>
 <meta name="description" content="Next.js-first MCP framework for TypeScript: tools, resources, prompts, API-key and OAuth auth, approval gates, audit logs, rate limits. MIT, runs in your app.">
 <style>
   :root{--bg:#0b0f0e;--card:#121a17;--line:#22302a;--text:#e8f3ee;--muted:#9db8ab;--accent:#1d9e75;--accent2:#0f6e56;--code:#0e1512}
@@ -51,13 +51,13 @@
     <h1>Add MCP to your Next.js app<br><span class="grad">in 5 minutes</span></h1>
     <p class="sub">Define tools, resources, and prompts with Zod. Get API-key and OAuth auth, approval gates, audit logs, and rate limits built in — the safe path, by default.</p>
     <div class="cta"><a class="btn btn-primary" href="#quickstart">Get started</a><a class="btn btn-ghost" href="#features">See features</a></div>
-    <div class="install">npm install mcpkit zod</div>
+    <div class="install">npm install greatmcp zod</div>
   </div>
 
   <section id="quickstart">
     <h2>Quickstart</h2>
     <p class="lead">One file defines your MCP server. Mount it in Next.js with one line, or run it locally over stdio for desktop agents.</p>
-<pre><code>import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "mcpkit";
+<pre><code>import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "greatmcp";
 import { z } from "zod";
 
 export const mcp = createMCP({
@@ -80,7 +80,7 @@ export const POST = mcp.httpHandler();</code></pre>
 
   <section id="features">
     <h2>Everything agents need, nothing they should not</h2>
-    <p class="lead">The raw MCP SDK gives you protocol plumbing. mcpkit gives you the product layer: auth, safety, and observability.</p>
+    <p class="lead">The raw MCP SDK gives you protocol plumbing. greatmcp gives you the product layer: auth, safety, and observability.</p>
     <div class="grid">
       <div class="card"><h3>Tools, resources, prompts</h3><p>Full MCP surface with Zod-validated inputs and JSON Schema tool listing.</p></div>
       <div class="card"><h3>API-key + OAuth auth</h3><p>Constant-time API keys, or JWT bearer validation via JWKS with scope enforcement per tool.</p></div>
@@ -94,7 +94,7 @@ export const POST = mcp.httpHandler();</code></pre>
   <section>
     <h2>Why not just the raw SDK?</h2>
     <table>
-      <tr><th>Capability</th><th>mcpkit</th><th>Raw SDK + boilerplate</th></tr>
+      <tr><th>Capability</th><th>greatmcp</th><th>Raw SDK + boilerplate</th></tr>
       <tr><td>Tools / resources / prompts</td><td class="yes">Built in</td><td class="no">Manual handlers</td></tr>
       <tr><td>Auth (API key + OAuth scopes)</td><td class="yes">Built in</td><td class="no">You build it</td></tr>
       <tr><td>Approval gates</td><td class="yes">Built in</td><td class="no">You build it</td></tr>
@@ -105,7 +105,7 @@ export const POST = mcp.httpHandler();</code></pre>
 
   <section id="security">
     <h2>Security defaults</h2>
-    <p class="lead">Agents are powerful callers. mcpkit assumes every call needs identity, limits, and a paper trail.</p>
+    <p class="lead">Agents are powerful callers. greatmcp assumes every call needs identity, limits, and a paper trail.</p>
     <div class="grid">
       <div class="card"><h3>Fail closed</h3><p>Missing scopes, missing approver, bad tokens: denied, not waved through.</p></div>
       <div class="card"><h3>No secret logging</h3><p>Audit and analytics record tool, caller, duration, outcome — never arguments or keys.</p></div>
@@ -116,7 +116,7 @@ export const POST = mcp.httpHandler();</code></pre>
   <section id="limits">
     <h2>Honest limits</h2>
     <ul class="limits">
-      <li>OAuth support is bearer-token validation (resource server). mcpkit is not an authorization server — use Auth0, Clerk, Better Auth, or Keycloak as issuer.</li>
+      <li>OAuth support is bearer-token validation (resource server). greatmcp is not an authorization server — use Auth0, Clerk, Better Auth, or Keycloak as issuer.</li>
       <li>Stateless HTTP only: no sessions, notifications, or sampling yet.</li>
       <li>Analytics counters in a shared store are approximate under heavy concurrency; use the event callback for exact pipelines.</li>
       <li>Early software (0.3.x): API may change before 1.0. Feedback welcome.</li>
@@ -124,6 +124,6 @@ export const POST = mcp.httpHandler();</code></pre>
   </section>
 </main>
 
-<footer><div class="wrap">mcpkit · MIT License · Built by Bemnet Jemal in Addis Ababa</div></footer>
+<footer><div class="wrap">greatmcp · MIT License · Built by Bemnet Jemal in Addis Ababa</div></footer>
 </body>
 </html>

@@ -1,22 +1,22 @@
 # Getting started
 
-mcpkit is a Next.js-first MCP framework for TypeScript. You write tools,
-resources, and prompts; mcpkit handles protocol, validation, auth, rate
+greatmcp is a Next.js-first MCP framework for TypeScript. You write tools,
+resources, and prompts; greatmcp handles protocol, validation, auth, rate
 limits, audit logs, approvals, and analytics.
 
 ## Install
 
 ```bash
-npm install mcpkit zod
+npm install greatmcp zod
 # or scaffold a starter:
-npx mcpkit init
+npx greatmcp init
 ```
 
 ## Your first server
 
 ```ts
 import { z } from "zod";
-import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "mcpkit";
+import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "greatmcp";
 
 export const mcp = createMCP({
   name: "my-shop",

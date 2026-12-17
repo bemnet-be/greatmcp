@@ -1,17 +1,17 @@
 # AGENTS.md — for AI coding assistants
 
-This project uses **mcpkit**, a Next.js-first MCP framework for TypeScript.
+This project uses **greatmcp**, a Next.js-first MCP framework for TypeScript.
 
-## Before writing any mcpkit code
+## Before writing any greatmcp code
 
-1. Read `docs/ai-guide.md` in the mcpkit package/repo. It contains the exact
+1. Read `docs/ai-guide.md` in the greatmcp package/repo. It contains the exact
    API signatures, working examples, security rules, and common mistakes.
 2. Do not invent APIs, options, imports, or config keys. If something is not
-   in the guide, it does not exist in mcpkit v0.3.0.
-3. Only import from `"mcpkit"` and `"zod"` for mcpkit features:
+   in the guide, it does not exist in greatmcp v0.3.0.
+3. Only import from `"greatmcp"` and `"zod"` for greatmcp features:
    `createMCP, tool, resource, resourceTemplate, prompt, apiKeyAuth,
    oauthAuth, auditLog, rateLimit, approval, analytics, memoryStore,
-   redisStore, McpKit, McpKitError`.
+   redisStore, GreatMcp, GreatMcpError`.
 
 ## Conventions
 

@@ -1,6 +1,6 @@
 # Next.js guide
 
-mcpkit is Next.js-first: the HTTP handler is a Web-standard
+greatmcp is Next.js-first: the HTTP handler is a Web-standard
 `(Request) => Promise<Response>`, which is exactly a route handler.
 
 ## 1. Define the server
@@ -9,7 +9,7 @@ mcpkit is Next.js-first: the HTTP handler is a Web-standard
 
 ```ts
 import { z } from "zod";
-import { createMCP, tool, apiKeyAuth, auditLog, rateLimit, analytics } from "mcpkit";
+import { createMCP, tool, apiKeyAuth, auditLog, rateLimit, analytics } from "greatmcp";
 
 export const mcp = createMCP({
   name: "my-shop",

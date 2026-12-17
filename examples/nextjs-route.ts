@@ -4,7 +4,7 @@
  * Authorization: Bearer <key> or x-api-key: <key>.
  */
 import { z } from "zod";
-import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "mcpkit";
+import { createMCP, tool, apiKeyAuth, auditLog, rateLimit } from "greatmcp";
 
 const mcp = createMCP({
   name: "my-shop",

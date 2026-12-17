@@ -1,19 +1,19 @@
-# Contributing to mcpkit
+# Contributing to greatmcp
 
 Thanks for helping make MCP safer and easier for TypeScript developers.
 
 ## Before you start
 
 - Search existing issues first; open an issue before large changes so we can
-  agree on API shape. mcpkit is opinionated and pre-1.0 — small, focused PRs
+  agree on API shape. greatmcp is opinionated and pre-1.0 — small, focused PRs
   merge fastest.
 - Security problems go through [SECURITY.md](SECURITY.md), never public issues.
 
 ## Development setup
 
 ```bash
-git clone https://github.com/bemnet-be/mcpkit.git
-cd mcpkit
+git clone https://github.com/bemnet-be/greatmcp.git
+cd greatmcp
 npm install
 npm run build
 npm run typecheck

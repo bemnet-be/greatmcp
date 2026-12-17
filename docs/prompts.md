@@ -3,7 +3,7 @@
 Prompts are reusable instruction templates a client can offer its user.
 
 ```ts
-import { prompt } from "mcpkit";
+import { prompt } from "greatmcp";
 
 prompts: [
   prompt({

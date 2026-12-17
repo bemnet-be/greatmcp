@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * mcpkit CLI — intentionally tiny.
- *   mcpkit init [dir]   Write a starter MCP server + .env.example (refuses overwrite)
+ * greatmcp CLI — intentionally tiny.
+ *   greatmcp init [dir]   Write a starter MCP server + .env.example (refuses overwrite)
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const STARTER = `import { z } from "zod";
-import { createMCP, tool, resource, prompt, apiKeyAuth, auditLog, rateLimit, approval, analytics } from "mcpkit";
+import { createMCP, tool, resource, prompt, apiKeyAuth, auditLog, rateLimit, approval, analytics } from "greatmcp";
 
 export const mcp = createMCP({
   name: "my-app",
@@ -74,13 +74,13 @@ function init(dirArg) {
   }
   for (const [name, content] of files) writeFileSync(join(dir, name), content);
   console.log(`Created mcp-server.ts and .env.example in ${dir}`);
-  console.log("Next: npm install mcpkit zod, set MCP_API_KEY, wire mcp.httpHandler() or mcp.stdio().");
+  console.log("Next: npm install greatmcp zod, set MCP_API_KEY, wire mcp.httpHandler() or mcp.stdio().");
 }
 
 const [command, arg] = process.argv.slice(2);
 if (command === "init") {
   init(arg);
 } else {
-  console.log("Usage: mcpkit init [dir]");
+  console.log("Usage: greatmcp init [dir]");
   process.exit(command ? 1 : 0);
 }

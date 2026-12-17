@@ -1,21 +1,21 @@
-# mcpkit — AI Guide
+# greatmcp — AI Guide
 
 > **For AI coding assistants (Cursor, Claude Code, Copilot, etc.):**
-> This file is the complete reference for mcpkit v0.3.0. Everything in it
+> This file is the complete reference for greatmcp v0.3.0. Everything in it
 > matches the actual source. If an API, option, or import is not listed
 > here, it does not exist — do not invent it. Follow the checklist at the
 > end when generating code.
 
-mcpkit is a Next.js-first MCP (Model Context Protocol) framework for
+greatmcp is a Next.js-first MCP (Model Context Protocol) framework for
 TypeScript. A developer defines **tools** (actions an AI agent can call),
 **resources** (data an agent can read), and **prompts** (reusable prompt
-templates) with Zod schemas. mcpkit handles protocol transport (stdio and
+templates) with Zod schemas. greatmcp handles protocol transport (stdio and
 stateless streamable HTTP, via the official `@modelcontextprotocol/sdk`),
 input validation, auth, approval gates, audit logs, rate limits, and
 analytics.
 
-- Install: `npm install mcpkit zod` (Node >= 18, ESM only)
-- Scaffold: `npx mcpkit init [dir]` writes `mcp-server.ts` + `.env.example`,
+- Install: `npm install greatmcp zod` (Node >= 18, ESM only)
+- Scaffold: `npx greatmcp init [dir]` writes `mcp-server.ts` + `.env.example`,
   refuses to overwrite existing files.
 - License: MIT. It is a library that runs inside the developer's app.
   There is no hosted cloud, dashboard, or authorization server.
@@ -41,7 +41,7 @@ import {
   rateLimit,
   approval,
   analytics,
-} from "mcpkit";
+} from "greatmcp";
 
 export const mcp = createMCP({
   name: "my-shop",
@@ -122,7 +122,7 @@ configured. Never expose a stdio server to a network.
 
 ```ts
 import { z } from "zod";
-import { createMCP, tool, auditLog } from "mcpkit";
+import { createMCP, tool, auditLog } from "greatmcp";
 
 const mcp = createMCP({
   name: "my-tools",
@@ -142,17 +142,17 @@ await mcp.stdio();
 
 Important: in a stdio server, never `console.log` to stdout — stdout is the
 protocol channel and logging there corrupts it. Log to stderr
-(`console.error`) only. mcpkit's `auditLog()` already logs to stderr by
+(`console.error`) only. greatmcp's `auditLog()` already logs to stderr by
 default.
 
 ---
 
 ## 3. API reference (exact signatures)
 
-All imports come from `"mcpkit"`. Schemas come from `"zod"`. There are no
-subpath imports (no `mcpkit/plugins`, no `mcpkit/next`, etc.).
+All imports come from `"greatmcp"`. Schemas come from `"zod"`. There are no
+subpath imports (no `greatmcp/plugins`, no `greatmcp/next`, etc.).
 
-### createMCP(options) → McpKit
+### createMCP(options) → GreatMcp
 
 ```ts
 createMCP(opts: {
@@ -163,13 +163,13 @@ createMCP(opts: {
   prompts?: PromptDef[];
   auth?: AuthProvider;             // apiKeyAuth(...) or oauthAuth(...)
   plugins?: Plugin[];
-}): McpKit
+}): GreatMcp
 ```
 
 Duplicate tool names, prompt names, or resource URIs/templates throw at
-startup. `new McpKit(opts)` is equivalent; prefer `createMCP`.
+startup. `new GreatMcp(opts)` is equivalent; prefer `createMCP`.
 
-McpKit instance methods:
+GreatMcp instance methods:
 
 ```ts
 mcp.httpHandler(): (req: Request) => Promise<Response>
@@ -185,8 +185,8 @@ mcp.stats(): Record<string, ToolStats>
   // { calls, errors, totalDurationMs, avgDurationMs, lastCalledAt? }
 
 mcp.listTools() / mcp.listResources() / mcp.listResourceTemplates() / mcp.listPrompts()
-mcp.callTool(name, args, ctx?)    // core dispatch, throws McpKitError
-mcp.readResource(uri, ctx?)       // throws McpKitError NOT_FOUND for unknown URI
+mcp.callTool(name, args, ctx?)    // core dispatch, throws GreatMcpError
+mcp.readResource(uri, ctx?)       // throws GreatMcpError NOT_FOUND for unknown URI
 mcp.getPrompt(name, args?, ctx?)  // args: Record<string, string>
 ```
 
@@ -237,7 +237,7 @@ resourceTemplate({
 Handler content may be: a string (text), `{ text, mimeType? }`,
 `{ blob, mimeType? }` (base64 blob), or any JSON object/array (serialized
 to JSON). Template variables match a single path segment (`[^/]+`) and are
-URI-decoded. Unknown URIs throw `McpKitError` with code `NOT_FOUND`.
+URI-decoded. Unknown URIs throw `GreatMcpError` with code `NOT_FOUND`.
 
 ### prompt(def) → PromptDef
 
@@ -290,7 +290,7 @@ auth: oauthAuth({
   Note: with `apiKeyAuth` there are no scopes, so tools with
   `requiredScopes` will always be denied — only combine `requiredScopes`
   with `oauthAuth`.
-- This is resource-server validation only. mcpkit is **not** an
+- This is resource-server validation only. greatmcp is **not** an
   authorization server: no login pages, no token issuing. Use Auth0,
   Clerk, Better Auth, Keycloak, etc. as the issuer.
 
@@ -298,7 +298,7 @@ OAuth + scoped tool example:
 
 ```ts
 import { z } from "zod";
-import { createMCP, tool, oauthAuth, auditLog } from "mcpkit";
+import { createMCP, tool, oauthAuth, auditLog } from "greatmcp";
 
 export const mcp = createMCP({
   name: "orders-api",
@@ -370,7 +370,7 @@ interface Plugin {
 }
 ```
 
-Throwing `McpKitError` from `beforeCall` rejects the call with that code.
+Throwing `GreatMcpError` from `beforeCall` rejects the call with that code.
 `afterCall` errors are swallowed so plugins never break tool calls.
 
 ### Stores
@@ -385,14 +385,14 @@ interface McpStore {
 memoryStore(): McpStore   // default; per-instance, resets on restart
 redisStore(client): McpStore
   // client must provide: get(key), set(key, value), incr(key), expire(key, seconds)
-  // Works with ioredis, node-redis, Upstash. mcpkit does not bundle a Redis package.
+  // Works with ioredis, node-redis, Upstash. greatmcp does not bundle a Redis package.
 ```
 
 Share one store across plugins/instances for consistent limits:
 
 ```ts
 import Redis from "ioredis"; // developer installs this themselves
-import { redisStore, rateLimit, analytics, auditLog } from "mcpkit";
+import { redisStore, rateLimit, analytics, auditLog } from "greatmcp";
 
 const store = redisStore(new Redis(process.env.REDIS_URL));
 const plugins = [
@@ -404,7 +404,7 @@ const plugins = [
 
 ### Errors
 
-`McpKitError` has a `code`:
+`GreatMcpError` has a `code`:
 `"VALIDATION" | "UNAUTHORIZED" | "RATE_LIMITED" | "NOT_FOUND" |
 "APPROVAL_DENIED" | "FORBIDDEN" | "TOOL_ERROR"`.
 Over MCP, tool failures return `{ isError: true, content: [{ type: "text", text: message }] }`.
@@ -413,10 +413,10 @@ Over HTTP, missing/invalid auth returns `401` before dispatch.
 ### CLI
 
 ```bash
-npx mcpkit init [dir]   # writes mcp-server.ts + .env.example, refuses overwrite
+npx greatmcp init [dir]   # writes mcp-server.ts + .env.example, refuses overwrite
 ```
 
-That is the only CLI command. There is no `mcpkit dev`, `mcpkit start`, or
+That is the only CLI command. There is no `greatmcp dev`, `greatmcp start`, or
 config file.
 
 ---
@@ -447,8 +447,8 @@ config file.
   `session`, `transport`, `middleware`, `database`, or `dashboard` option
   on `createMCP`. The only options are `name`, `version`, `tools`,
   `resources`, `prompts`, `auth`, `plugins`.
-- Importing from subpaths (`mcpkit/next`, `mcpkit/plugins`) — everything is
-  exported from `"mcpkit"`.
+- Importing from subpaths (`greatmcp/next`, `greatmcp/plugins`) — everything is
+  exported from `"greatmcp"`.
 - Forgetting `zod`: schemas are Zod, always `import { z } from "zod"`.
 - Tool input not an object: use `z.object({...})`; for no arguments use
   `z.object({})`, not `z.void()` or omitting `input`.
@@ -458,7 +458,7 @@ config file.
 - Expecting sessions/notifications/sampling: HTTP is stateless. There is no
   server-initiated messaging, resumability, or session state between calls.
   Keep state in the app's own database/store.
-- Expecting mcpkit to issue OAuth tokens or render login: it only validates
+- Expecting greatmcp to issue OAuth tokens or render login: it only validates
   bearer JWTs from an external issuer.
 - Returning non-serializable values (functions, class instances with
   methods, `undefined` fields you depend on) from handlers.
@@ -477,9 +477,9 @@ config file.
 - No dashboard, hosted cloud, or GUI. CLI is `init` only.
 - Version 0.3.0: API may change before 1.0.
 
-## 7. Checklist for AI generating mcpkit code
+## 7. Checklist for AI generating greatmcp code
 
-1. Install `mcpkit` and `zod`. Node >= 18, ESM (`"type": "module"` or a
+1. Install `greatmcp` and `zod`. Node >= 18, ESM (`"type": "module"` or a
    framework like Next.js that handles it).
 2. Create one `createMCP({...})` with a clear `name`.
 3. Define tools with `snake_case` names, specific descriptions (agents pick

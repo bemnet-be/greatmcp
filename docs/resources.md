@@ -3,7 +3,7 @@
 Resources are readable data an agent can fetch by URI — menus, docs, records.
 
 ```ts
-import { resource, resourceTemplate } from "mcpkit";
+import { resource, resourceTemplate } from "greatmcp";
 
 resources: [
   resource({

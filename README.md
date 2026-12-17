@@ -1,4 +1,4 @@
-# mcpkit
+# greatmcp
 
 ## Add MCP to your Next.js app in 5 minutes.
 
@@ -7,7 +7,7 @@ prompts with Zod; get API-key and OAuth auth, approval gates, audit logs, rate l
 and analytics built in. Agents get access. You keep control.
 
 ```ts
-import { createMCP, tool, apiKeyAuth, auditLog, approval } from "mcpkit";
+import { createMCP, tool, apiKeyAuth, auditLog, approval } from "greatmcp";
 import { z } from "zod";
 
 export const mcp = createMCP({
@@ -30,9 +30,9 @@ export const POST = mcp.httpHandler();
 
 > Status: v0.3 prototype, MIT. API may change before 1.0. Not yet published to npm.
 
-## Why mcpkit
+## Why greatmcp
 
-Raw MCP is a protocol. The SDK is plumbing. mcpkit is the opinionated layer
+Raw MCP is a protocol. The SDK is plumbing. greatmcp is the opinionated layer
 that removes boilerplate and security footguns — built on the official
 `@modelcontextprotocol/sdk` transports, so protocol correctness isn't reinvented.
 
@@ -48,21 +48,21 @@ that removes boilerplate and security footguns — built on the official
 | Rate limiting + analytics + audit, memory or Redis store | ✅ |
 | Next.js route handler (`httpHandler()`) | ✅ |
 | Stdio for Claude Code / Cursor / local agents | ✅ |
-| CLI scaffolding (`mcpkit init`) | ✅ |
+| CLI scaffolding (`greatmcp init`) | ✅ |
 | Sessions, dashboard, hosted cloud, auth server | Roadmap |
 
 ## Install
 
 ```bash
-npm install mcpkit zod
+npm install greatmcp zod
 # or scaffold a starter server:
-npx mcpkit init
+npx greatmcp init
 ```
 
 ## Quick start
 
 ```ts
-import { createMCP, tool, resource, prompt, apiKeyAuth, auditLog, rateLimit, approval, analytics } from "mcpkit";
+import { createMCP, tool, resource, prompt, apiKeyAuth, auditLog, rateLimit, approval, analytics } from "greatmcp";
 import { z } from "zod";
 
 export const mcp = createMCP({
@@ -104,7 +104,7 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 - **Resources & prompts** — static resources, URI templates, and typed prompts via protocol list/read/get.
 - **Auth** — `apiKeyAuth` for HTTP: Bearer or `x-api-key`, constant-time comparison, keys never logged.
 - **Plugins** — `approval()` (sensitive tools require approval, fail-closed), `auditLog()` (structured logs: tool, caller, duration, outcome — never args/secrets), `rateLimit({ max, windowMs })` (per caller/IP), `analytics()` (per-tool counts/errors/duration). Write your own with `beforeCall` / `afterCall` hooks.
-- **CLI** — `npx mcpkit init` scaffolds a starter server; refuses to overwrite.
+- **CLI** — `npx greatmcp init` scaffolds a starter server; refuses to overwrite.
 - **Errors** — handler failures return MCP tool errors (`isError`), validation errors name the bad field. Nothing crashes the server.
 - **Protocol** — official `@modelcontextprotocol/sdk` transports (stdio + web-standard streamable HTTP).
 
@@ -118,10 +118,10 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 
 ## Honest limits
 
-- OAuth is bearer-token validation only (resource server) — mcpkit is not an authorization server; bring Auth0/Clerk/Better Auth/Keycloak as issuer.
+- OAuth is bearer-token validation only (resource server) — greatmcp is not an authorization server; bring Auth0/Clerk/Better Auth/Keycloak as issuer.
 - Stateless HTTP only — no sessions, resumability, sampling, or server-initiated notifications.
 - Analytics counters in a shared store are approximate under heavy concurrency; audit log to stderr/console by default, optionally persisted to store.
-- No dashboard or hosted cloud yet — mcpkit is a library that runs in your app.
+- No dashboard or hosted cloud yet — greatmcp is a library that runs in your app.
 
 ## Examples
 
@@ -132,14 +132,14 @@ For Claude Code / Cursor / local MCP clients. Stdio runs as a local process and 
 
 Give it [`docs/ai-guide.md`](docs/ai-guide.md) (or [`llms.txt`](llms.txt)) and ask:
 
-> Build an MCP server with mcpkit for my app: tools for ..., approval on
+> Build an MCP server with greatmcp for my app: tools for ..., approval on
 > sensitive actions, API-key auth, Next.js route handler.
 
 The guide is a complete, self-contained API reference written for AI
 assistants — exact signatures, working examples, security rules, and common
-mistakes — so Cursor / Claude Code / Copilot generate correct mcpkit code
+mistakes — so Cursor / Claude Code / Copilot generate correct greatmcp code
 without guessing. [`AGENTS.md`](AGENTS.md) carries the short version for
-agents working inside a project that uses mcpkit.
+agents working inside a project that uses greatmcp.
 
 ## Documentation
 

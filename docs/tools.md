@@ -1,6 +1,6 @@
 # Tools
 
-Tools are actions an agent can call. Define them with Zod; mcpkit validates
+Tools are actions an agent can call. Define them with Zod; greatmcp validates
 input before your handler runs and generates JSON Schema for tool listing.
 
 ```ts

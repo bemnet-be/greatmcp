@@ -14,10 +14,10 @@ import {
   analytics,
   auditLog,
   apiKeyAuth,
-  type McpKitOptions,
+  type GreatMcpOptions,
 } from "../src/index.js";
 
-function makeShop(extra: Partial<McpKitOptions> = {}) {
+function makeShop(extra: Partial<GreatMcpOptions> = {}) {
   return createMCP({
     name: "my-shop",
     tools: [
@@ -235,9 +235,9 @@ describe("protocol over httpHandler", () => {
 });
 
 describe("cli", () => {
-  it("mcpkit init writes starter files and refuses overwrite", () => {
-    const dir = mkdtempSync(join(tmpdir(), "mcpkit-init-"));
-    const bin = join(process.cwd(), "bin/mcpkit.js");
+  it("greatmcp init writes starter files and refuses overwrite", () => {
+    const dir = mkdtempSync(join(tmpdir(), "greatmcp-init-"));
+    const bin = join(process.cwd(), "bin/greatmcp.js");
     const out = execFileSync("node", [bin, "init", dir], { encoding: "utf8" });
     expect(out).toContain("Created");
     expect(existsSync(join(dir, "mcp-server.ts"))).toBe(true);

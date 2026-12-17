@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-mcpkit is pre-1.0. Security fixes land on the latest published 0.x release.
+greatmcp is pre-1.0. Security fixes land on the latest published 0.x release.
 Please upgrade before reporting an issue that may already be fixed.
 
 ## Reporting a vulnerability
@@ -32,7 +32,7 @@ describing impact and affected versions after the fix ships.
 
 ## Security model reminders
 
-- mcpkit is a library running inside your app. Tool handlers run with your
+- greatmcp is a library running inside your app. Tool handlers run with your
   app's privileges: scope database/API access and treat tool arguments as
   untrusted input.
 - Configure `apiKeyAuth` (or stronger) for every HTTP deployment. Stdio is a

@@ -129,7 +129,7 @@ export interface ToolStats {
   lastCalledAt?: string;
 }
 
-export interface McpKitOptions {
+export interface GreatMcpOptions {
   name: string;
   version?: string;
   tools: ToolDef<any, any>[];
@@ -139,7 +139,7 @@ export interface McpKitOptions {
   plugins?: Plugin[];
 }
 
-export class McpKitError extends Error {
+export class GreatMcpError extends Error {
   code:
     | "VALIDATION"
     | "UNAUTHORIZED"
@@ -148,7 +148,7 @@ export class McpKitError extends Error {
     | "APPROVAL_DENIED"
     | "FORBIDDEN"
     | "TOOL_ERROR";
-  constructor(code: McpKitError["code"], message: string) {
+  constructor(code: GreatMcpError["code"], message: string) {
     super(message);
     this.code = code;
   }
@@ -240,7 +240,7 @@ export interface OAuthAuthOptions {
  * Scopes come from the `scope` (space-separated) or `scp` (array) claim and
  * land on ctx.scopes; tool `requiredScopes` are enforced fail-closed.
  *
- * This is resource-server validation only — mcpkit is NOT an authorization
+ * This is resource-server validation only — greatmcp is NOT an authorization
  * server. Use Auth0, Clerk, Better Auth, Keycloak, etc. as the issuer.
  */
 export function oauthAuth(opts: OAuthAuthOptions): AuthProvider {
@@ -353,7 +353,7 @@ export interface RedisClientLike {
 }
 
 /**
- * Redis-backed store. mcpkit does not depend on a Redis package — pass your
+ * Redis-backed store. greatmcp does not depend on a Redis package — pass your
  * own client:
  *   import Redis from "ioredis";
  *   const store = redisStore(new Redis(process.env.REDIS_URL));
@@ -381,7 +381,7 @@ export function redisStore(client: RedisClientLike): McpStore {
 /**
  * Structured audit log. Logs tool/time/duration/outcome — never args or
  * secrets. With `store`, each entry is also persisted as JSON under
- * `mcpkit:audit:<timestamp>:<random>` (optional TTL) for later querying.
+ * `greatmcp:audit:<timestamp>:<random>` (optional TTL) for later querying.
  */
 export function auditLog(
   opts: { log?: (line: string) => void; store?: McpStore; ttlMs?: number } = {},
@@ -391,7 +391,7 @@ export function auditLog(
     name: "audit-log",
     async afterCall({ tool: toolName, ctx, durationMs, ok, error }) {
       const entry = {
-        type: "mcpkit.audit",
+        type: "greatmcp.audit",
         tool: toolName,
         caller: ctx.callerId,
         transport: ctx.transport,
@@ -402,7 +402,7 @@ export function auditLog(
       };
       log(JSON.stringify(entry));
       if (opts.store) {
-        const key = `mcpkit:audit:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+        const key = `greatmcp:audit:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
         await opts.store.set(key, JSON.stringify(entry), opts.ttlMs);
       }
     },
@@ -426,11 +426,11 @@ export function rateLimit(opts: {
       const id = ctx.callerId !== "anonymous" ? ctx.callerId : (ctx.ip ?? "anonymous");
       const windowStart = Math.floor(Date.now() / opts.windowMs);
       const count = await store.incr(
-        `mcpkit:ratelimit:${id}:${windowStart}`,
+        `greatmcp:ratelimit:${id}:${windowStart}`,
         opts.windowMs,
       );
       if (count > opts.max) {
-        throw new McpKitError(
+        throw new GreatMcpError(
           "RATE_LIMITED",
           `Rate limit exceeded: max ${opts.max} calls per ${opts.windowMs}ms`,
         );
@@ -458,7 +458,7 @@ export function approval(opts: {
     async beforeCall({ tool: toolName, ctx, input }) {
       if (!matches(toolName, input)) return;
       if (!opts.approve) {
-        throw new McpKitError(
+        throw new GreatMcpError(
           "APPROVAL_DENIED",
           `Tool "${toolName}" requires approval but no approver is configured (fail closed)`,
         );
@@ -470,7 +470,7 @@ export function approval(opts: {
         approved = false;
       }
       if (!approved) {
-        throw new McpKitError(
+        throw new GreatMcpError(
           "APPROVAL_DENIED",
           `Approval denied for tool "${toolName}"`,
         );
@@ -538,7 +538,7 @@ export function analytics(
       if (opts.store) {
         try {
           await opts.store.set(
-            `mcpkit:analytics:${toolName}`,
+            `greatmcp:analytics:${toolName}`,
             JSON.stringify(entry),
           );
         } catch {
@@ -550,7 +550,7 @@ export function analytics(
       if (!opts.store) return this.stats();
       const out: Record<string, ToolStats> = {};
       for (const toolName of seenTools) {
-        const raw = await opts.store.get(`mcpkit:analytics:${toolName}`);
+        const raw = await opts.store.get(`greatmcp:analytics:${toolName}`);
         if (raw) {
           try {
             out[toolName] = JSON.parse(raw) as ToolStats;
@@ -571,7 +571,7 @@ export function analytics(
 
 /* ------------------------------------------------------------------ core */
 
-export class McpKit {
+export class GreatMcp {
   readonly name: string;
   readonly version: string;
   private tools = new Map<string, ToolDef<any, any>>();
@@ -581,7 +581,7 @@ export class McpKit {
   private auth?: AuthProvider;
   private plugins: Plugin[];
 
-  constructor(opts: McpKitOptions) {
+  constructor(opts: GreatMcpOptions) {
     this.name = opts.name;
     this.version = opts.version ?? "0.3.0";
     this.auth = opts.auth;
@@ -678,7 +678,7 @@ export class McpKit {
     const exact = this.resources.find((r) => r.uri === uri);
     const templated = exact ? null : this.matchTemplate(uri);
     if (!exact && !templated) {
-      throw new McpKitError("NOT_FOUND", `Unknown resource "${uri}"`);
+      throw new GreatMcpError("NOT_FOUND", `Unknown resource "${uri}"`);
     }
     const def = exact ?? templated!.def;
     const content = exact
@@ -731,13 +731,13 @@ export class McpKit {
     ctx: ToolContext = { transport: "direct", callerId: "direct" },
   ) {
     const def = this.prompts.get(name);
-    if (!def) throw new McpKitError("NOT_FOUND", `Unknown prompt "${name}"`);
+    if (!def) throw new GreatMcpError("NOT_FOUND", `Unknown prompt "${name}"`);
     const parsed = def.args.safeParse(args ?? {});
     if (!parsed.success) {
       const issues = parsed.error.issues
         .map((i: z.ZodIssue) => `${i.path.join(".") || "(root)"}: ${i.message}`)
         .join("; ");
-      throw new McpKitError("VALIDATION", `Invalid arguments for prompt "${name}": ${issues}`);
+      throw new GreatMcpError("VALIDATION", `Invalid arguments for prompt "${name}": ${issues}`);
     }
     const result = await def.handler(parsed.data, ctx);
     const normalize = (messages: PromptMessage[]) =>
@@ -777,7 +777,7 @@ export class McpKit {
 
   /**
    * Core dispatch: plugins → zod validation → handler.
-   * Throws McpKitError with a clear code/message on failure.
+   * Throws GreatMcpError with a clear code/message on failure.
    */
   async callTool(
     name: string,
@@ -785,7 +785,7 @@ export class McpKit {
     ctx: ToolContext = { transport: "direct", callerId: "direct" },
   ): Promise<unknown> {
     const def = this.tools.get(name);
-    if (!def) throw new McpKitError("NOT_FOUND", `Unknown tool "${name}"`);
+    if (!def) throw new GreatMcpError("NOT_FOUND", `Unknown tool "${name}"`);
     const start = performance.now();
     let ok = false;
     let errorMsg: string | undefined;
@@ -795,13 +795,13 @@ export class McpKit {
         const issues = parsed.error.issues
           .map((i: z.ZodIssue) => `${i.path.join(".") || "(root)"}: ${i.message}`)
           .join("; ");
-        throw new McpKitError("VALIDATION", `Invalid input for "${name}": ${issues}`);
+        throw new GreatMcpError("VALIDATION", `Invalid input for "${name}": ${issues}`);
       }
       if (def.requiredScopes?.length) {
         const granted = new Set(ctx.scopes ?? []);
         const missing = def.requiredScopes.filter((sc) => !granted.has(sc));
         if (missing.length) {
-          throw new McpKitError(
+          throw new GreatMcpError(
             "FORBIDDEN",
             `Tool "${name}" requires scope(s): ${missing.join(", ")}`,
           );
@@ -814,8 +814,8 @@ export class McpKit {
       return result;
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : String(err);
-      if (err instanceof McpKitError) throw err;
-      throw new McpKitError("TOOL_ERROR", errorMsg);
+      if (err instanceof GreatMcpError) throw err;
+      throw new GreatMcpError("TOOL_ERROR", errorMsg);
     } finally {
       const durationMs = performance.now() - start;
       for (const p of this.plugins) {
@@ -940,6 +940,13 @@ export class McpKit {
   }
 }
 
-export function createMCP(opts: McpKitOptions): McpKit {
-  return new McpKit(opts);
+export function createMCP(opts: GreatMcpOptions): GreatMcp {
+  return new GreatMcp(opts);
 }
+
+/** @deprecated Renamed to GreatMcp. Kept for backward compatibility. */
+export { GreatMcp as McpKit };
+/** @deprecated Renamed to GreatMcpError. Kept for backward compatibility. */
+export { GreatMcpError as McpKitError };
+/** @deprecated Renamed to GreatMcpOptions. Kept for backward compatibility. */
+export type McpKitOptions = GreatMcpOptions;

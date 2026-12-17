@@ -1,5 +1,5 @@
 {
-  "name": "mcpkit",
+  "name": "greatmcp",
   "version": "0.3.0",
   "description": "Next.js-first MCP framework for TypeScript \u2014 tools, resources, prompts, auth, plugins in one file.",
   "type": "module",
@@ -44,6 +44,11 @@
     "node": ">=18"
   },
   "bin": {
-    "mcpkit": "./bin/mcpkit.js"
-  }
+    "greatmcp": "./bin/greatmcp.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bemnet-be/greatmcp"
+  },
+  "homepage": "https://github.com/bemnet-be/greatmcp"
 }

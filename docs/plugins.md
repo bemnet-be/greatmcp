@@ -58,12 +58,12 @@ const timing = {
 
 `rateLimit`, `analytics`, and `auditLog` accept an optional `store`.
 Default is in-memory (per instance, resets on restart). For multiple
-instances, pass a Redis-backed store — mcpkit does not depend on a Redis
+instances, pass a Redis-backed store — greatmcp does not depend on a Redis
 package, you bring the client:
 
 ```ts
 import Redis from "ioredis";
-import { redisStore, rateLimit, analytics, auditLog } from "mcpkit";
+import { redisStore, rateLimit, analytics, auditLog } from "greatmcp";
 
 const store = redisStore(new Redis(process.env.REDIS_URL));
 

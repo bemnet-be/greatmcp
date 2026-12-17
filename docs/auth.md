@@ -3,7 +3,7 @@
 ## API keys (HTTP)
 
 ```ts
-import { apiKeyAuth } from "mcpkit";
+import { apiKeyAuth } from "greatmcp";
 
 auth: apiKeyAuth({ keys: [process.env.MCP_API_KEY!] })
 ```
@@ -22,7 +22,7 @@ key is checked. Never expose a stdio server to a network or untrusted users.
 
 ## Not yet
 
-OAuth is not implemented yet. If you need per-user identity today, put mcpkit
+OAuth is not implemented yet. If you need per-user identity today, put greatmcp
 behind your existing auth gateway and pass a scoped API key per tenant.
 
 
@@ -31,7 +31,7 @@ behind your existing auth gateway and pass a scoped API key per tenant.
 For remote servers with real identity providers, validate JWT access tokens:
 
 ```ts
-import { createMCP, oauthAuth, tool } from "mcpkit";
+import { createMCP, oauthAuth, tool } from "greatmcp";
 
 export const mcp = createMCP({
   name: "my-shop",
@@ -55,5 +55,5 @@ export const mcp = createMCP({
 Signature (via JWKS), `exp`, `iss`, and `aud` are verified with `jose`.
 Scopes come from the `scope` or `scp` claim and are exposed as `ctx.scopes`;
 the caller id is the token `sub`. A custom `verify` callback can replace JWKS
-fetching. mcpkit is a resource server only — it is **not** an authorization
+fetching. greatmcp is a resource server only — it is **not** an authorization
 server. Use Auth0, Clerk, Better Auth, Keycloak, etc. as the issuer.

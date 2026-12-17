@@ -6,12 +6,12 @@ import {
   apiKeyAuth,
   auditLog,
   rateLimit,
-  McpKitError,
-  type McpKitOptions,
+  GreatMcpError,
+  type GreatMcpOptions,
 } from "../src/index.js";
 
-function makeShop(extra: Partial<McpKitOptions> = {}) {
-  const opts: McpKitOptions = {
+function makeShop(extra: Partial<GreatMcpOptions> = {}) {
+  const opts: GreatMcpOptions = {
     name: "my-shop",
     tools: [
       tool({
@@ -73,8 +73,8 @@ describe("dispatch", () => {
   it("handler errors become TOOL_ERROR, not crashes", async () => {
     const err = (await makeShop()
       .callTool("boom", {})
-      .catch((e: unknown) => e)) as McpKitError;
-    expect(err).toBeInstanceOf(McpKitError);
+      .catch((e: unknown) => e)) as GreatMcpError;
+    expect(err).toBeInstanceOf(GreatMcpError);
     expect(err.code).toBe("TOOL_ERROR");
     expect(err.message).toContain("database unavailable");
   });
